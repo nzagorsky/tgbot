@@ -1,0 +1,2 @@
+image: telegram-companion:0.1.0
+existingSecret: telegram-companion

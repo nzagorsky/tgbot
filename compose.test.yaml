@@ -1,0 +1,25 @@
+name: telegram-companion-test
+services:
+  checks:
+    build:
+      context: .
+      target: development
+    environment:
+      TEST_DATABASE_URL: postgres://test:synthetic@database:5432/companion_test
+    depends_on:
+      database:
+        condition: service_healthy
+    command: ["sh", "-ec", "npm run format:check && npm run lint && npm run typecheck && npm test"]
+  database:
+    image: docker.io/library/postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    environment:
+      POSTGRES_DB: companion_test
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: synthetic
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "test", "-d", "companion_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 10

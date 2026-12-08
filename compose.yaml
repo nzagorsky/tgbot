@@ -1,0 +1,43 @@
+name: telegram-companion
+services:
+  companion:
+    build: .
+    init: true
+    stop_grace_period: 20s
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      PGHOST: database
+      PGUSER: companion
+      PGDATABASE: companion
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      ADMIN_HOST: 0.0.0.0
+      TELEGRAM_BOT_TOKEN:
+      OPENROUTER_API_KEY:
+      SEARXNG_URL:
+      POLLING_ENABLED: ${POLLING_ENABLED:-true}
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>{if(!r.ok) process.exitCode=1}).catch(()=>{process.exitCode=1})"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  database:
+    image: docker.io/library/postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: companion
+      POSTGRES_USER: companion
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - companion-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "companion", "-d", "companion"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+volumes:
+  companion-data:

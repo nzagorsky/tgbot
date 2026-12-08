@@ -1,0 +1,7 @@
+{
+  "files": {
+    "includes": ["**", "!dist", "!node_modules", "!data", "!secrets"]
+  },
+  "formatter": { "indentStyle": "space" },
+  "linter": { "rules": { "recommended": true } }
+}
